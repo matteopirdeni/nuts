@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15131D">
+<meta name="robots" content="noindex">
+<title>Nuts</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #15131D; color: #EEEAF6; font-family: system-ui, sans-serif; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .25s; }
+  iframe.ready { opacity: 1; }
+  #msg { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; }
+  #logo { width: 96px; height: 96px; border-radius: 24px; animation: in .5s ease both; }
+  .cap { transform-box: fill-box; transform-origin: 50% 100%; animation: wob 1.6s ease-in-out infinite; }
+  @keyframes wob { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  @keyframes in { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+  #name { font-size: 20px; font-weight: 500; letter-spacing: -.2px; animation: in .5s .12s ease both; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #B4A0F0; animation: p .8s infinite alternate; }
+  @keyframes p { to { opacity: .2; } }
+  #help { display: none; color: #9C95B0; font-size: 14px; max-width: 320px; line-height: 1.5; }
+  #help a { color: #B4A0F0; }
+</style>
+</head>
+<body>
+<div id="msg">
+  <svg id="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#B4A0F0"/><g transform="translate(20 21) scale(.78) translate(-20 -20)"><path d="M20 15.5c5.6 0 9.5 3.9 9.5 9.3 0 5.8-4.6 9.7-9.5 10.2-4.9-.5-9.5-4.4-9.5-10.2 0-5.4 3.9-9.3 9.5-9.3z" fill="#EDE6FF"/><g class="cap"><path d="M8.5 17.2c0-4.6 5.1-7.7 11.5-7.7s11.5 3.1 11.5 7.7c0 .9-.7 1.5-1.6 1.5H10.1c-.9 0-1.6-.6-1.6-1.5z" fill="#5B4A9E"/><path d="M20 9.6c0-2 .9-3.6 2.6-4.6" stroke="#5B4A9E" stroke-width="2.2" fill="none" stroke-linecap="round"/></g><ellipse cx="16" cy="25" rx="1.6" ry="3" fill="#fff" opacity=".55"/></g></svg>
+  <div id="name">Nuts</div>
+  <div class="dot" id="dot"></div>
+  <div id="help">Nuts non si è caricata. Di solito succede se Chrome non ha fatto l'accesso al tuo account Google o se blocca i cookie di terze parti.<br><br>
+    <a id="open" href="#" target="_blank" rel="noopener">Apri nel browser</a> · <a href="#" onclick="location.reload(); return false;">Riprova</a></div>
+</div>
+<iframe id="app" title="Nuts"></iframe>
+<script>
+  // L'indirizzo /exec della tua app web (Apps Script → Esegui il deployment → Gestisci deployment). Cambialo solo qui.
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbzdT2NC_hhRt_VSjlT2uIbqeXqPLkfPuwxNP0YXIimvOy_5TuU7cgPQzKVtwF3zDUZlmg/exec';
+  var app = document.getElementById('app'), ready = false;
+  app.src = APP_URL;
+  document.getElementById('open').href = APP_URL;
+  addEventListener('message', function (e) {
+    if (e.data !== 'nuts-ready' || ready) return;
+    ready = true;
+    app.classList.add('ready');
+    document.getElementById('msg').style.display = 'none';
+  });
+  setTimeout(function () {
+    if (ready) return;
+    document.getElementById('dot').style.display = 'none';
+    document.getElementById('help').style.display = 'block';
+  }, 20000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
